@@ -340,13 +340,14 @@
   const lessons = C.stages.flatMap(s => s.lessons), findLesson = id => lessons.find(l => l.id === id), nextLesson = () => lessons.find(l => !state.done[l.id]);
   function boardFor(spec) {
     Board.capo = 0; const [k, a, b, c] = (spec || 'none').split(':'), open = [0, 1, 2, 3, 4, 5];
-    const show = { none: () => ({ notes: [], open }), open: () => ({ title: 'Open strings', sub: 'E A D G B E, thickest to thinnest', notes: T.OPEN.map((m, s) => ({ s, f: 0, name: 'EADGBE'[s] })) }),
+    const show = { twelve: () => ({ title: `All twelve notes on the ${STR[+a]} string`, sub: 'Faded notes are the sharps and flats', lab: 'name', notes: Array.from({ length: 13 }, (_, f) => ({ s: +a, f, name: ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][T.mod(T.midiAt(+a, f))] })).map(n => ({ ...n, dim: n.name.length > 1 })) }),
+      fret: () => ({ title: `Across fret ${a}`, sub: b || '', notes: T.allNotes(T.scaleTones('C', 'major')).filter(n => a.split(' ').includes(String(n.f))).map(n => ({ ...n, deg: '' })) }), none: () => ({ notes: [], open }), open: () => ({ title: 'Open strings', sub: 'E A D G B E, thickest to thinnest', notes: T.OPEN.map((m, s) => ({ s, f: 0, name: 'EADGBE'[s] })) }),
       tabnotes: () => ({ title: 'One finger per fret', sub: 'White is now. The gold ring is next.', notes: [], open }),
       chord: () => Board.chordSpec(a, T.voicings(a)[+(b || 0)] || T.defaultVoicing(a)), scale: () => Board.scaleSpec(a, b, +c),
       natural: () => ({ title: `Natural notes on the ${STR[+a]} string`, sub: 'E to F and B to C are one fret apart', notes: T.allNotes(T.scaleTones('C', 'major')).filter(n => n.s === +a).map(n => ({ ...n, deg: '' })) }),
       all: () => ({ title: `Every ${a} on the neck`, notes: T.allNotes([{ deg: '1', name: a, pc: T.pcOf(a) }]) }),
-      string: () => ({ title: `${a} ${T.SCALES[b].name.toLowerCase()} on one string`, sub: 'Switch the dots to numbers to see the count', notes: T.allNotes(T.scaleTones(a, b)).filter(n => n.s === +c && n.f > 0) }),
-      pick: () => { const tn = T.scaleTones(a, 'blues').concat([{ deg: '6', name: 'F#', pc: 6 }]); return { title: 'Just these notes', sub: 'Nothing else allowed', notes: b.split(' ').map(x => { const [s, f] = x.split('.').map(Number), t = tn.find(t => t.pc === T.mod(T.midiAt(6 - s, f))); return { s: 6 - s, f, name: t?.name, deg: t?.deg }; }) }; },
+      string: () => ({ title: `${a} ${T.SCALES[b].name.toLowerCase()} on one string`, notes: T.allNotes(T.scaleTones(a, b)).filter(n => n.s === +c && n.f > 0) }),
+      pick: () => { const tn = ['blues', 'major', 'minor'].flatMap(t => T.scaleTones(a, t)); return { title: c || 'Just these notes', sub: c ? '' : 'Nothing else allowed', notes: b.split(' ').map(x => { const [s, f] = x.split('.').map(Number), t = tn.find(t => t.pc === T.mod(T.midiAt(6 - s, f))); return { s: 6 - s, f, name: t?.name, deg: t?.deg }; }) }; },
       caged: () => cagedSpec(a, +b).spec }[k]();
     Board.show(show); return show;
   }
@@ -354,9 +355,11 @@
     if (!x) return; const bs = boardFor(spec);
     if (x.tuner) return tunerPanel(host); if (x.chords) return chordCards(host, x.chords, x.shape); if (x.changes) return changesPanel(host, ...x.changes);
     if (x.seq) return seqPanel(host, { seq: x.seq, bpm: x.bpm, before: { ...bs, reach: Math.max(...x.seq.flatMap(n => n.n.map(p => p[1]))) } });
-    if (x.scale) return seqPanel(host, { seq: scaleSeq(...x.scale), bpm: x.bpm, before: bs });
-    if (x.jam) { jamPanel(host, { id: 'lesson', ...x.jam }, { solo: x.solo, keep: x.keep }); if (x.keep) Board.show(bs); return; }
+    if (x.scale && !x.jam) return seqPanel(host, { seq: scaleSeq(...x.scale), bpm: x.bpm, before: bs });
+    if (x.jam) { jamPanel(host, { id: 'lesson', ...x.jam }, { solo: x.solo, keep: x.keep, scale: x.scale }); if (x.keep) Board.show(bs); return; }
     if (x.hunt) return huntPanel(host, x.hunt); if (x.licks) return licksPanel(host, x.licks.map(i => C.licks.find(l => l.id === i))); if (x.trade) return tradePanel(host);
+    if (x.step) return Drills.steps(host); if (x.build) return Drills.build(host, x.build); if (x.flip) return Drills.flip(host, x.flip); if (x.ear) return Drills.ear(host, x.ear); if (x.quiz) return Drills.quiz(host, C.quizzes[x.quiz]); if (x.circle) return Drills.circle(host, x.circle);
+    if (x.sweep) return Drills.sweep(host, n => state.best['find:' + n], (n, t) => { state.best['find:' + n] = t; save(); });
     if (x.caged) return cagedPanel(host, x.caged); if (x.family) { familyRow(host, ...x.family); return; }
     if (x.go) { host.innerHTML = `<button class="btn">${esc(x.go[1])}</button>`; $('button', host).onclick = () => location.hash = x.go[0]; }
   }
@@ -378,13 +381,13 @@
     const n = nextLesson(), song = findSong(state.last) || C.songs[0];
     const plan = [['tune', 'Tune up', '2 min', 'tuner'], ['warm', 'Warm up your fingers', '3 min', 'lesson/fingers'], n && ['lesson', n.title, `${n.min} min`, `lesson/${n.id}`], ['song', `Work on ${song.title}`, '8 min', `song/${song.id}`], ['jam', 'Solo over a backing band', '5 min', 'solo']].filter(Boolean);
     const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return state.days[dayKey(d)] || 0; }), nd = days.filter(m => m >= 1).length, mins = Math.round(days.reduce((a, b) => a + b, 0));
-    const quick = [['eight', 'Play G, C, D, Em, Am, E, A and Dm without looking them up'], ['changes', 'Change between open chords in time'], ['strum', 'Strum a steady down-up pattern'], ['barre', 'Hold an F barre chord cleanly'], ['power', 'Move power chords around the neck'], ['names', 'Name any note on the two thickest strings'], ['box1', 'Play the minor pentatonic box'], ['numbers', 'Explain what a 1 4 5 progression is']];
+    const quick = [['eight', 'Play G, C, D, Em, Am, E, A and Dm without looking them up'], ['changes', 'Change between open chords in time'], ['strum', 'Strum a steady down-up pattern'], ['barre', 'Hold an F barre chord cleanly'], ['power', 'Move power chords around the neck'], ['majmin', 'Explain what makes a chord major or minor'], ['names', 'Name any note on the two thickest strings'], ['box1', 'Play the minor pentatonic box'], ['numbers', 'Explain what a 1 4 5 progression is']];
     const big = n ? ['lesson/' + n.id, `Next lesson: ${n.title}`] : ['solo', 'Play a solo'], done = lessons.filter(l => state.done[l.id]).length;
-    const metal = k => k < 3 ? 'repeating-linear-gradient(90deg, #f2cf8a 0 2px, #8a5a22 2px 4px)' : 'linear-gradient(#fff, #9aa0a5)';
+    const metal = k => k < 5 ? 'repeating-linear-gradient(90deg, #f2cf8a 0 2px, #8a5a22 2px 4px)' : 'linear-gradient(#fff, #9aa0a5)';
     main.innerHTML = `<div class="wrap"><section class="hero"><div class="stack"><h1>${done ? 'Pick it back up' : 'Let’s get you playing'}</h1><p>${nd ? `You practiced on ${nd} of the last 7 days, ${mins} minutes in all. ${done} of ${lessons.length} lessons done.` : 'Twenty minutes is plenty. Even one thing from this list counts.'}</p><button class="btn huge" data-h="${big[0]}">${esc(big[1])}</button></div>
       <div class="panel"><h2>Today</h2><ul class="list">${plan.map(([k, t, m, h]) => `<li><button class="tick" role="checkbox" aria-checked="${!!state.today[k]}" aria-label="${esc(t)} done today" data-k="${k}">${state.today[k] ? '✓' : ''}</button><button class="go" data-h="${h}"><span>${esc(t)}</span><span>${m}</span></button></li>`).join('')}</ul></div></section>
       ${state.started ? '' : `<section class="start"><h2>What can you already do?</h2><p>Check what still works after all these years and the lessons start from there.</p><div class="opts">${quick.map(([k, t]) => `<label><input type="checkbox" value="${k}">${t}</label>`).join('')}</div><div><button class="btn set">Set my starting point</button></div></section>`}
-      <section class="course" aria-label="All lessons">${C.stages.map((s, k) => `<div class="strg" style="--w:${[8, 6.5, 5, 4, 3, 2][k]}px;--metal:${metal(k)}"><div><h3>${s.title}</h3><p>${s.why}</p></div><div class="nodes">${s.lessons.map(l => `<button class="node ${state.done[l.id] ? 'done' : l === n ? 'next' : ''}" data-h="lesson/${l.id}"><i aria-hidden="true">${state.done[l.id] ? '✓' : ''}</i><span>${esc(l.title)}</span></button>`).join('')}</div></div>`).join('')}</section></div>`;
+      <section class="course" aria-label="All lessons">${C.stages.map((s, k) => `<div class="strg" style="--w:${8 - k * .65}px;--metal:${metal(k)}"><div><h3>${s.title}</h3><p>${s.why}</p></div><div class="nodes">${s.lessons.map(l => `<button class="node ${state.done[l.id] ? 'done' : l === n ? 'next' : ''}" data-h="lesson/${l.id}"><i aria-hidden="true">${state.done[l.id] ? '✓' : ''}</i><span>${esc(l.title)}</span></button>`).join('')}</div></div>`).join('')}</section></div>`;
     $$('[data-h]', main).forEach(b => b.onclick = () => go(b.dataset.h));
     $$('.tick', main).forEach(b => b.onclick = () => { state.today[b.dataset.k] = !state.today[b.dataset.k]; save(); const y = main.scrollTop; viewLearn(); main.scrollTop = y; });
     if ($('.set')) $('.set').onclick = () => { $$('.start input:checked').forEach(c => { state.done[c.value] = dayKey(); }); state.started = true; save(); viewLearn(); };
@@ -406,9 +409,11 @@
     const pick = (i, snd) => { $$('button', sh).forEach((b, k) => b.setAttribute('aria-pressed', k === i)); Board.show(Board.chordSpec(name, vs[i])); if (snd) { S.init(); S.strum(vs[i].frets, S.now()); } };
     $$('button', sh).forEach((b, i) => b.onclick = () => pick(i, true)); pick(0);
   }
+  const WHAT = { major: 'lesson/ruler/0/watch', minor: 'lesson/minscale/0/watch', minPent: 'lesson/pentminor/0/watch', majPent: 'lesson/penta/0/watch', blues: 'lesson/blue/0/watch' };
   function viewScales() {
     halt(); const [r, t] = ui.scale, n = T.SCALES[t].degs.length; if (ui.scale[2] > n) ui.scale[2] = 1; const pos = ui.scale[2];
-    main.innerHTML = `<div class="wrap"><div class="two"><div class="stack"><h1>${P(r)} ${T.SCALES[t].name.toLowerCase()}</h1><div class="row">${rootSel(t, r)}<select class="q" aria-label="Scale">${Object.entries(T.SCALES).map(([k, v]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div><p>${T.SCALES[t].feel}</p><div class="row">${['Whole neck', ...Array.from({ length: n }, (_, i) => i + 1)].map((l, i) => `<button class="chip" data-p="${i}" aria-pressed="${i === pos}" aria-label="${i ? 'Position ' + i : l}">${l}</button>`).join('')}</div><p class="soft">Position 1 starts on the root. Learn 1 and 2 well before the others.</p></div><div class="pl"></div></div></div>`;
+    main.innerHTML = `<div class="wrap"><div class="two"><div class="stack"><h1>${P(r)} ${T.SCALES[t].name.toLowerCase()}</h1><div class="row">${rootSel(t, r)}<select class="q" aria-label="Scale">${Object.entries(T.SCALES).map(([k, v]) => `<option value="${k}" ${k === t ? 'selected' : ''}>${v.name}</option>`).join('')}</select></div><p>${T.SCALES[t].feel}</p>${WHAT[t] ? `<button class="back what">What does ${T.SCALES[t].name.toLowerCase()} mean?</button>` : ''}<div class="row">${['Whole neck', ...Array.from({ length: n }, (_, i) => i + 1)].map((l, i) => `<button class="chip" data-p="${i}" aria-pressed="${i === pos}" aria-label="${i ? 'Position ' + i : l}">${l}</button>`).join('')}</div><p class="soft">Position 1 starts on the root. Learn 1 and 2 well before the others.</p></div><div class="pl"></div></div></div>`;
+    if ($('.what')) $('.what').onclick = () => go(WHAT[t]);
     $('.root').onchange = e => { ui.scale[0] = e.target.value; viewScales(); }; $('.q').onchange = e => { ui.scale[1] = e.target.value; ui.scale[0] = T.rootName(T.pcOf(r), e.target.value); viewScales(); };
     $$('[data-p]', main).forEach(b => b.onclick = () => { ui.scale[2] = +b.dataset.p; viewScales(); });
     const spec = Board.scaleSpec(r, t, pos); if (pos) seqPanel($('.pl'), { seq: scaleSeq(r, t, pos), bpm: 72, before: spec }); else { active = null; Board.show(spec); $('.pl').innerHTML = '<p>This is every place the scale lives. Pick a position to practice one hand-sized piece of it.</p>'; }
@@ -432,6 +437,7 @@
     halt(); active = null; const [r, m] = ui.keys, ks = T.keyChords(r, m), st = T.scaleTones(r, m), rel = m === 'major' ? `${st[5].name} minor` : `${st[2].name} major`, sc = m === 'major' ? 'majPent' : 'minPent';
     const pre = m === 'major' ? [['1 5 6 4', [0, 4, 5, 3], 'modern pop'], ['1 4 5 4', [0, 3, 4, 3], 'garage rock'], ['1 6 4 5', [0, 5, 3, 4], 'fifties ballads'], ['2 5 1 1', [1, 4, 0, 0], 'jazz']] : [['1 7 6 7', [0, 6, 5, 6], 'rock anthems'], ['1 6 3 7', [0, 5, 2, 6], 'minor pop'], ['1 4 1 5', [0, 3, 0, 4], 'minor blues']];
     main.innerHTML = `<div class="wrap"><div class="two"><div class="stack"><h1>The key of ${P(r)} ${m}</h1><div class="row">${rootSel(m, r)}<select class="q" aria-label="Major or minor"><option ${m === 'major' ? 'selected' : ''}>major</option><option ${m === 'minor' ? 'selected' : ''}>minor</option></select></div></div><div class="stack"><p>${P(`Seven notes: ${st.map(t => t.name).join(' ')}. Stack every other note and you get the seven chords below. Solo with ${r} ${T.SCALES[sc].name.toLowerCase()}. Its twin key, using the same notes, is ${rel}.`)}</p></div></div>
+      <section class="stack"><h2>Where it sits on the circle of fifths</h2><div class="cof"></div></section>
       <section class="stack"><h2>Its chords</h2><div class="famrow full"></div><p class="soft">Click chords to hear them. Each click also adds to the progression below.</p></section>
       <section class="stack"><h2>Build a progression</h2><div class="row">${pre.map(([n, , w], i) => `<button class="chip" data-x="${i}">${n}, ${w}</button>`).join('')}<button class="chip clr">Clear</button></div><div class="pl full"></div><button class="btn alt solo">Solo over this</button></section>
       <section class="stack"><h2>Every note of the key</h2><div class="row"><button class="chip" data-s="${m}">All seven notes</button><button class="chip" data-s="${sc}">The five to solo with</button></div></section></div>`;
@@ -441,6 +447,7 @@
     familyRow($('.famrow'), r, m, k => { if (ui.prog.length < 16) ui.prog.push(k.name); draw(); Board.show(Board.chordSpec(k.name)); });
     $$('[data-x]').forEach(b => b.onclick = () => { ui.prog = pre[b.dataset.x][1].map(i => ks[i].name); draw(); }); $('.clr').onclick = () => { ui.prog = []; draw(); };
     $('.solo').onclick = () => { ui.custom = song(); ui.jam = 'built'; ui.solo = 'jam'; go('solo'); }; $$('[data-s]').forEach(b => b.onclick = () => { Board.show(Board.scaleSpec(r, b.dataset.s, 0)); });
+    Drills.circle($('.cof'), r + (m === 'minor' ? 'm' : ''), { onPick: p => { ui.keys = [p.name.replace('m', ''), p.minor ? 'minor' : 'major']; ui.prog = []; const y = main.scrollTop; viewKeys(); main.scrollTop = y; } });
     Board.capo = 0; draw(); if (!ui.prog.length) Board.show(Board.scaleSpec(r, m, 0));
   }
 
@@ -554,6 +561,7 @@
   for (const e of ['dragover', 'drop']) document.addEventListener(e, x => x.preventDefault());
   window.addEventListener('hashchange', () => route());
   window.__gt = { state, addAudio, get active() { return active; } };
+  Drills.init({ hear, boardFor, leave: f => leave.push(f), activate(m, quiet) { if (active && active !== m && !quiet) active.stop?.(); active = m; } });
   Teach.init({ bandEvents, boardFor, activate(m, quiet) { if (active && active !== m && !quiet) active.stop(); active = m; }, setVoice(on) { state.prefs.voice = Board.prefs.voice = on; save(); } });
   Board.init(); dockTools(); route();
 })();

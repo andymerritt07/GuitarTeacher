@@ -4,7 +4,7 @@ global.matchMedia = () => ({ matches: false }); global.Board = {}; const Motion 
 const num = p => { const [s, f] = p.split('.').map(Number); return [6 - s, f]; }, notes = { moments: 0 };
 const steps = C.stages.flatMap(s => s.lessons.flatMap(l => l.steps.map((_, i) => `${l.id}/${i}`)));
 for (const id of steps) assert(D[id], 'no demonstration for ' + id); for (const id in D) assert(steps.includes(id), 'unused ' + id);
-const onNeck = b => { const [k, a, t, p] = b.split(':'); if (k === 'scale') return +p ? T.positions(a, t)[p - 1].notes : T.allNotes(T.scaleTones(a, t)); if (k === 'natural') return T.allNotes(T.scaleTones('C', 'major')).filter(n => n.s === +a); if (k === 'all') return T.allNotes([{ deg: '1', name: a, pc: T.pcOf(a) }]); if (k === 'pick') return t.split(' ').map(num).map(([s, f]) => ({ s, f })); return null; };
+const onNeck = b => { const [k, a, t, p] = b.split(':'); if (k === 'scale') return +p ? T.positions(a, t)[p - 1].notes : T.allNotes(T.scaleTones(a, t)); if (k === 'string') return T.allNotes(T.scaleTones(a, t)).filter(n => n.s === +p); if (k === 'twelve') return Array.from({ length: 13 }, (_, f) => ({ s: +a, f })); if (k === 'fret') return T.allNotes(T.scaleTones('C', 'major')).filter(n => a.split(' ').includes(String(n.f))); if (k === 'natural') return T.allNotes(T.scaleTones('C', 'major')).filter(n => n.s === +a); if (k === 'all') return T.allNotes([{ deg: '1', name: a, pc: T.pcOf(a) }]); if (k === 'pick') return t.split(' ').map(num).map(([s, f]) => ({ s, f })); return null; };
 for (const id in D) for (const m of D[id]) {
   notes.moments++; if (!Array.isArray(m)) { assert(T.voicings(m.make).length); continue; }
   const [say, a] = m; assert(say.length < 130, id + ' is too long to say: ' + say.length);

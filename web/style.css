@@ -7,7 +7,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 /* The whole window is finished like the guitar: amber near the body, burning out to dark cherry. */
-body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: var(--ink); font: 16px/1.5 var(--body); -webkit-font-smoothing: antialiased;
+body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; color: var(--ink); font: 16px/1.5 var(--body); -webkit-font-smoothing: antialiased;
   background: radial-gradient(115% 130% at 100% 100%, #c4601d 0, #96371a 22%, #5e1d15 48%, #32100e 74%, #1b0b09 100%) var(--night); }
 h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.08; margin: 0; text-wrap: balance; }
 h1 { font-size: 46px; letter-spacing: -.015em; } h2 { font-size: 28px; } h3 { font-size: 20px; }
@@ -59,7 +59,7 @@ label { display: inline-flex; gap: 8px; align-items: center; } input[type=checkb
 .tick[aria-checked=true] { background: var(--third); border-color: var(--third); color: var(--dark); font-weight: 800; }
 .start { background: #1b0b0994; border-radius: 14px; padding: 24px 28px; display: grid; gap: 16px; }
 .start .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 24px; }
-/* The course: six stages on six strings, thick to thin. */
+/* The course: each stage is a string, thick to thin. */
 .course { display: grid; gap: 4px; }
 .strg { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 28px; align-items: center; min-height: 112px; }
 .strg h3 { font-size: 22px; } .strg p { color: var(--soft); font-size: 15px; line-height: 1.4; margin-top: 4px; }
@@ -165,3 +165,18 @@ svg text { font-family: var(--body); }
   .wave rect { animation: show .3s backwards; } .found { animation: show .4s backwards; } @keyframes show { from { opacity: 0; } }
 }
 @media (max-width: 1180px) { .stage .cap { font-size: 24px; } .pchord { gap: 24px; } }
+
+/* Theory exercises */
+.rn.gone { opacity: .22; transform: translateY(26px) scale(.8); } .rail em[hidden] { display: none; } .rul .rail { margin-top: 10px; }
+.recipe span { font-size: 19px; } .recipe .did { background: #c98a2b; color: var(--dark); } .ask { text-wrap: balance; } .ask.q { font-size: 32px; line-height: 1.2; }
+.answers { display: grid; gap: 10px; justify-items: start; } .answers .chip { text-align: left; white-space: normal; padding: 11px 18px; font-size: 18px; border-radius: 14px; } .answers .right { background: #86e0aa; color: var(--dark); opacity: 1; } .answers .wrong { background: #e5402d; color: #fff; opacity: 1; }
+.circpic { display: grid; justify-items: center; } .circpic .circle { width: 270px; height: 270px; }
+.circ { display: grid; grid-template-columns: minmax(250px, 340px) minmax(0, 1fr); gap: 32px; align-items: center; } .circ .circle { width: 100%; display: block; } .circ h3 { font-size: 26px; }
+.circle text { text-anchor: middle; fill: var(--ink); font-family: var(--display); pointer-events: none; } .circle .sub { fill: var(--soft); font-family: var(--body); }
+.cz path { fill: #3a1a14; } .cz.in path { fill: #7a4423; stroke: var(--third); stroke-width: 1.5; } .cz.at path { fill: var(--root); } .circle .cz.hit path { fill: var(--third); } .circle .cz.hit text { fill: var(--dark); }
+.cz[role] { cursor: pointer; outline: none; } .cz[role]:hover path { filter: brightness(1.3); } .cz:focus-visible path { stroke: #fff; stroke-width: 3; }
+@media (max-width: 900px) { .circ { grid-template-columns: minmax(0, 1fr); } .circ .circle { max-width: 320px; } }
+.rn.gone small { display: none; }
+.stage.side { grid-template-columns: 290px minmax(0, 1fr); column-gap: 32px; align-content: center; } .stage.side .pic { grid-row: 1 / span 3; } .stage.side .cap { align-self: end; min-height: 3.9em; display: grid; align-items: end; } .stage.side .row { align-self: start; }
+@media (max-height: 820px) { .stage { gap: 8px; padding: 10px 26px 12px; } .stage .cap { font-size: 24px; min-height: 2.5em; } .stage .pic { min-height: 170px; } .stage .rname { min-height: 38px; font-size: 28px; } .stage .rail { margin-top: 12px; } .stage .ruler { padding-bottom: 26px; } }
+@media (max-width: 900px) { .stage.side { grid-template-columns: minmax(0, 1fr); } .stage.side .pic { grid-row: auto; } }

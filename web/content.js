@@ -111,13 +111,61 @@ const Content = (() => {
         { t: 'Your strumming hand is a pendulum. It goes down on every number and up on every "and", whether or not it hits the strings. Start with downs only.', b: 'chord:G', x: { jam: { title: 'Downs only', bars: 'G | G | C | C', bpm: 72, style: 'folk', pat: 'D-D-D-D-', key: ['G', 'major'], meter: 4 } } },
         { t: 'Now the pattern behind thousands of songs: down, down-up, up-down-up. On beat three your hand still goes down, but misses the strings.', b: 'chord:G', x: { jam: { title: 'Down, down-up, up-down-up', bars: 'G | D | Em | C', bpm: 72, style: 'folk', pat: 'D-DU-UDU', key: ['G', 'major'], meter: 4 } } }]),
     ] },
-    { title: 'Know where you are', why: 'The neck stops being a mystery once you know two strings.', lessons: [
+    { title: 'Major and minor, in plain words', why: 'Starts from zero. No reading music, just frets and your ears.', lessons: [
+      L('twelve', 'There are only twelve notes', 5, [
+        { t: 'Every fret is one note. Go up twelve frets and you are back on the note you started from, only higher. Seven notes have plain letters, A to G. The five in between are the sharps and flats. Play your way up the A string and say the names.', b: 'twelve:1', x: { seq: '5.0:1 5.1:1 5.2:1 5.3:1 | 5.4:1 5.5:1 5.6:1 5.7:1 | 5.8:1 5.9:1 5.10:1 5.11:1 | 5.12:4', bpm: 72 } },
+        { t: 'One fret is a half step. Two frets is a whole step. Every scale is a pattern made of those two sizes, so this is worth getting quick at.', b: 'twelve:1', x: { step: 1 } }]),
+      L('ruler', 'The major scale', 9, [
+        { t: 'A scale is a choice: some of the twelve notes, in order, starting from a home note. The major scale is the do, re, mi one. From any note, the steps are whole, whole, half, whole, whole, whole, half. Here is C major along one string.', b: 'string:C:major:1', x: { seq: '5.3:1 5.5:1 5.7:1 5.8:1 5.10:1 5.12:1 5.14:1 5.15:1', bpm: 72 } },
+        { t: 'The steps stay the same wherever you start, and the starting note gives the scale its name. Build G major yourself. Click each next note on the neck, or play it.', b: 'none', x: { build: ['G', 'major', 0] } },
+        { t: 'Number the notes 1 to 7. Note 1 is called the root, and it is home. When a musician says "the 3" or "the 5", they are counting along this scale. Here are the same notes across the neck, so your hand stays put.', b: 'scale:C:major:1', x: { scale: ['C', 'major', 1], bpm: 72 } }]),
+      L('majmin', 'What makes it major or minor', 9, [
+        { t: 'Look at note 3, the gold one. If it is four frets above the root, it is a major third and sounds bright. If it is three frets above, it is a minor third and sounds darker. That one fret is what the words major and minor are about.', b: 'pick:C:5.3 5.6 5.7:Three frets, or four', x: { seq: '5.3:1 5.7:1 5.3:2 | 5.3:1 5.6:1 5.3:2', bpm: 72 } },
+        { t: 'You already play this. A and Am differ by one note, and it is the gold one. The same goes for E and Em, and D and Dm. Click back and forth, and watch gold move one fret.', b: 'chord:A', x: { chords: ['A', 'Am', 'E', 'Em', 'D', 'Dm'] } },
+        { t: 'The same two words are used for three things. A major chord has the major third in it. A major scale has it as note 3. A song in a major key has a major chord as its home. Swap in minor and it all still works.', b: 'none', x: { quiz: 'majmin' } }]),
+      L('minscale', 'The minor scale', 8, [
+        { t: 'Take the major scale and lower three of its notes by one fret: the 3, the 6 and the 7. Now it is the minor scale. A flat sign in front of a number means exactly that, one fret lower than in the major scale. Switch between the two and listen.', b: 'string:C:major:1', x: { flip: [['C', 'major', 'string:C:major:1'], ['C', 'minor', 'string:C:minor:1']] } },
+        { t: 'It has its own step pattern too: whole, half, whole, whole, half, whole, whole. Build A minor. It uses only plain letters.', b: 'none', x: { build: ['A', 'minor', 3] } }]),
+      L('hearit', 'Major or minor, by ear', 6, [
+        { t: 'You do not need to name the notes to hear this. Play the chord as often as you like and decide: bright or dark? Sing the notes if it helps. Five minutes of this on a few different days does more than an hour in one go.', b: 'none', x: { ear: 'chord' } },
+        { t: 'Now a short melody. It climbs from the root to the 5 and comes back. Listen for the third note it plays, because that is the one that gives it away.', b: 'none', x: { ear: 'scale' } }]),
+    ] },
+    { title: 'Pentatonic, in plain words', why: 'Five notes instead of seven, and why guitar players lean on them.', lessons: [
+      L('penta', 'What pentatonic means', 8, [
+        { t: 'Penta means five, as in pentagon. A pentatonic scale is the seven-note scale with two notes left out. For major, drop the 4 and the 7. Each of those sits a half step from a neighbor, and half steps are what rub when notes ring together.', b: 'string:C:major:1', x: { flip: [['C', 'major', 'string:C:major:1'], ['C', 'majPent', 'string:C:majPent:1']] } },
+        { t: 'With the half steps gone, you can play the five notes in almost any order over the chords of the key and it works. Try it. Wander around, and come home to red.', b: 'scale:G:majPent:5', x: { jam: { title: 'Five notes over G, D, Em, C', bars: 'G | D | Em | C', bpm: 76, style: 'rock', pat: 'D-DU-UDU', key: ['G', 'major'], meter: 4 }, solo: 1 } }]),
+      L('pentminor', 'Minor pentatonic', 7, [
+        { t: 'Do the same to the minor scale. Leave out the 2 and the flat 6, and both half steps are gone. What is left is 1, flat 3, 4, 5 and flat 7. This is the sound of most rock and blues solos.', b: 'string:C:minor:1', x: { flip: [['C', 'minor', 'string:C:minor:1'], ['C', 'minPent', 'string:C:minPent:1']] } },
+        { t: 'You may know this box from somewhere. It is not a secret shape. It is those five notes, for the key of A, wherever your hand can reach them without moving. Say the numbers as you play.', b: 'scale:A:minPent:1', x: { scale: ['A', 'minPent', 1], bpm: 66 } }]),
+      L('relative', 'Every major key has a minor twin', 9, [
+        { t: 'C major and A minor use exactly the same seven notes. The difference is which one feels like home. To find the minor twin of any major key, go to note 6, or just count three frets down from the root.', b: 'string:C:major:1', x: { flip: [['C', 'major', 'scale:C:major:0'], ['A', 'minor', 'scale:A:minor:0']] } },
+        { t: 'The pentatonics are twins too. A minor pentatonic and C major pentatonic are the same five notes in the same box. Only the red notes move. So every box you learn works twice.', b: 'scale:A:minPent:1', x: { flip: [['A', 'minPent', 'scale:A:minPent:1'], ['C', 'majPent', 'scale:C:majPent:5']] } },
+        { t: 'Here home is Am. Play along, then compare it with C, G, Am, F. Same notes, different gravity.', b: 'chord:Am', x: { jam: { title: 'Home is A minor', bars: 'Am | F | C | G', bpm: 84, style: 'rock', pat: 'D-DU-UDU', key: ['A', 'minor'], meter: 4 } } }]),
+      L('whichpent', 'Which one do I play?', 9, [
+        { t: 'Find the chord that feels like home. If it is major, use the major pentatonic with the same name. This one is in G major, so you want G major pentatonic. Change the Scale menu to minor pentatonic for a moment and hear it turn sour.', b: 'scale:G:majPent:5', x: { jam: { title: 'Home is G major', bars: 'G | C | D | G', bpm: 80, style: 'rock', pat: 'D-DU-UDU', key: ['G', 'major'], meter: 4 }, solo: 1 } },
+        { t: 'If home is a minor chord, use the minor pentatonic with the same name. Home here is Am, so use A minor pentatonic.', b: 'scale:A:minPent:1', x: { jam: { title: 'Home is A minor', bars: 'Am | G | F | G', bpm: 80, style: 'rock', pat: 'D-DU-UDU', key: ['A', 'minor'], meter: 4 }, solo: 1 } },
+        { t: 'The blues breaks the rule on purpose. The chords have a major third, and you play minor pentatonic on top. The two thirds rub against each other, and that rub is the blues.', b: 'scale:A:minPent:1', x: { jam: { title: 'Blues in A', bars: BLUES, bpm: 80, style: 'shuffle', pat: 'D-D-D-DU', key: ['A', 'blues'], meter: 4 }, solo: 1, scale: 'minPent' } }]),
+      L('checkup', 'Check yourself', 5, [
+        { t: 'Ten questions on everything so far. If one catches you out, it tells you why and comes back at the end. Guessing is fine.', b: 'none', x: { quiz: 'words' } }]),
+    ] },
+    { title: 'Learn the notes on the neck', why: 'A few tricks, so you never have to memorize 78 frets.', lessons: [
       L('names', 'The two strings that matter', 7, [
         { t: 'Learn the natural notes on the low E string. Most are two frets apart. E to F and B to C are only one. That is the whole rule.', b: 'natural:0', x: { hunt: [0] } },
         { t: 'Same again on the A string. With these two strings you can name and place every movable chord you will ever play.', b: 'natural:1', x: { hunt: [1] } }]),
-      L('octaves', 'Find any note anywhere', 5, [
+      L('dots', 'Let the dots do the work', 7, [
+        { t: 'The dots on your neck are at frets 3, 5, 7, 9 and 12. On the low E string the first three are G, A, B. On the A string they are C, D, E. Two runs of three letters, and you have signposts on both strings that name your chords. The high E string is the same as the low one.', b: 'fret:3 5 7', x: { seq: '6.3:1 6.5:1 6.7:2 | 5.3:1 5.5:1 5.7:2 | 1.3:1 1.5:1 1.7:2', bpm: 66 } },
+        { t: 'Now use them. For F on the low string, think G and step back two frets. Never count up from the open string.', b: 'none', x: { hunt: [0, 1, 5] } }]),
+      L('fiveseven', 'Clean frets: 5, 10 and 12', 7, [
+        { t: 'Frets 5, 10 and 12 have no sharps or flats on any string. Fret 5 is the one you tune with: it matches the next open string, except on the G string, where the match is at fret 4. So reading from the low string, fret 5 is A, D, G, C, E, A.', b: 'fret:5 10 12', x: { seq: '6.5:1 5.5:1 4.5:1 3.5:1 | 2.5:1 1.5:3', bpm: 66 } },
+        { t: 'B to C and E to F are the only plain letters one fret apart. On the two thick strings, fret 7 is B and E, and fret 8 is C and F. Find one pair and you have found the other.', b: 'fret:7 8', x: { hunt: [1, 2, 3] } }]),
+      L('octaves', 'Find any note anywhere', 8, [
         { t: 'From a note on the low E or A string, go two strings thinner and two frets higher. That is the same note, an octave up. These are all the A notes on the neck.', b: 'all:A', x: { seq: '6.5:1 4.7:1 2.10:1 4.7:1 | 5.12:1 3.14:1 5.12:1 6.5:1', bpm: 66 } },
+        { t: 'From the D or G string the jump is two strings thinner and three frets higher. The extra fret is there because the B string is tuned a little closer than the others. Those two jumps reach every string.', b: 'all:C', x: { seq: '4.10:1 2.13:1 4.10:2 | 3.5:1 1.8:1 3.5:2', bpm: 66 } },
         { t: 'Now hunt notes across all six strings. Use the strings you know and jump by octaves.', b: 'none', x: { hunt: [0, 1, 2, 3, 4, 5] } }]),
+      L('sixty', 'One note a day', 5, [
+        { t: 'This is the habit that gets it done. Each day, pick one letter and find it on all six strings before you play anything else. Seven days covers every plain note. When you can do one in under ten seconds, it is yours.', b: 'none', x: { sweep: 1 } }]),
+    ] },
+    { title: 'Chords that move', why: 'One shape gives you twelve chords, once you can name the string it hangs from.', lessons: [
       L('power', 'Power chords', 6, [
         { t: 'Root, fifth, and the root again. There is no gold note, so it is neither major nor minor. Because no open strings are involved, the shape slides anywhere and takes its name from the red note.', b: 'chord:A5:1', x: { chords: ['G5', 'A5', 'C5', 'D5', 'E5'] } },
         { t: 'Play this with downstrokes and rest the side of your picking hand on the strings near the bridge to tighten the sound.', b: 'chord:A5:1', x: { jam: { title: 'Power chord riff', bars: 'A5 | C5 | D5 | C5 A5', bpm: 92, style: 'rock', pat: 'DDDDDDDD', key: ['A', 'minor'], meter: 4 } } }]),
@@ -126,26 +174,38 @@ const Content = (() => {
         { t: 'The A shape works the same way with its root on the A string. Between the two, any chord is always close by. If the full barre hurts, stop and come back tomorrow.', b: 'chord:C:2', x: { chords: ['B', 'C', 'D', 'Bm', 'Cm', 'Dm'], shape: 'A shape' } }]),
     ] },
     { title: 'How music fits together', why: 'One scale makes the chords, and the chords make the song.', lessons: [
-      L('ruler', 'The major scale is a ruler', 6, [
-        { t: 'Here is C major along one string. The gaps go two, two, one, two, two, two, one. Number the notes 1 to 7. Every chord, key and solo is described with those numbers.', b: 'string:C:major:1', x: { seq: '5.3:1 5.5:1 5.7:1 5.8:1 5.10:1 5.12:1 5.14:1 5.15:1', bpm: 72 } },
-        { t: 'The same notes played across the neck instead of along it, so your hand stays put.', b: 'scale:C:major:1', x: { scale: ['C', 'major', 1], bpm: 72 } }]),
       L('build', 'What a chord is', 5, [
         { t: 'Take notes 1, 3 and 5 of the major scale and play them together. That is a major chord. C is C, E and G. Your six strings just repeat those three notes.', b: 'chord:C', x: { chords: ['C', 'G', 'A', 'E', 'D'] } },
         { t: 'Lower the 3 by one fret and major becomes minor. Switch between each pair and watch only the gold note move.', b: 'chord:A', x: { chords: ['A', 'Am', 'E', 'Em', 'D', 'Dm'] } },
         { t: 'Add the flat 7 and the chord gets restless and wants to move on. That is the blues sound, and the push at the end of a verse.', b: 'chord:A7', x: { chords: ['A', 'A7', 'E', 'E7', 'D', 'D7'] } }]),
       L('family', 'The seven chords in a key', 7, [
-        { t: 'Build a chord on each note of the scale using only notes from that scale. You always get major, minor, minor, major, major, minor, diminished. In G that is G, Am, Bm, C, D, Em and F♯ diminished.', b: 'chord:G', x: { family: ['G', 'major'] } },
+        { t: 'Build a chord on each note of the scale using only notes from that scale. You always get major, minor, minor, major, major, minor, diminished. In G that is G, Am, Bm, C, D, Em and F♯ diminished. Diminished is a tense one that you can skip for now.', b: 'chord:G', x: { family: ['G', 'major'] } },
         { t: 'That is why some chords sound right together: they come from the same seven notes. Click the chords in any order and you have the start of a song.', b: 'scale:G:major:0', x: { family: ['G', 'major'] } }]),
       L('numbers', 'Songs are number patterns', 7, [
         { t: 'Musicians talk in numbers so a song can move to any key. 1, 5, 6, 4 in G is G, D, Em, C. Play it.', b: 'chord:G', x: { jam: { title: '1 5 6 4 in G', bars: 'G | D | Em | C', bpm: 84, style: 'rock', pat: 'D-DU-UDU', key: ['G', 'major'], meter: 4 } } },
         { t: 'The same numbers in C: C, G, Am, F. Same song, different key.', b: 'chord:C', x: { jam: { title: '1 5 6 4 in C', bars: 'C | G | Am | F', bpm: 84, style: 'rock', pat: 'D-DU-UDU', key: ['C', 'major'], meter: 4 } } }]),
-      L('relative', 'Every major key has a minor twin', 5, [
-        { t: 'C major and A minor use exactly the same seven notes. The difference is which one feels like home. The minor twin always starts on note 6.', b: 'scale:A:minor:1', x: { scale: ['A', 'minor', 1], bpm: 76 } },
-        { t: 'Here home is Am. Play along, then compare it with C, G, Am, F. Same notes, different gravity.', b: 'chord:Am', x: { jam: { title: 'Home is A minor', bars: 'Am | F | C | G', bpm: 84, style: 'rock', pat: 'D-DU-UDU', key: ['A', 'minor'], meter: 4 } } }]),
+    ] },
+    { title: 'The circle of fifths', why: 'One picture that shows every key, and which chords belong together.', lessons: [
+      L('fifth', 'What a fifth is', 6, [
+        { t: 'Count five notes up a major scale, calling the root 1. You land on the fifth, the blue note. From C: C, D, E, F, G. It is always seven frets up, or one string thinner and two frets higher. It is also your power chord shape.', b: 'pick:C:5.3 5.10 4.5:The fifth of C is G, in two places', x: { seq: '5.3:1 5.10:1 5.3:1 4.5:1 | 5.3:2 4.5:2', bpm: 66 } },
+        { t: 'Now keep going: the fifth of C is G, the fifth of G is D, the fifth of D is A. On the neck it is a staircase, one string thinner and two frets up each time, with an extra fret when you reach the B string.', b: 'pick:C:6.1 5.3 4.5 3.7 2.10 1.12:A staircase of fifths', x: { seq: '6.1:1 5.3:1 4.5:1 3.7:1 | 2.10:1 1.12:3', bpm: 60 } }]),
+      L('circle', 'Around the circle', 7, [
+        { t: 'Go up a fifth twelve times and you have touched all twelve notes and come home. Bend that line round so the ends meet and you have the circle of fifths. Clockwise is up a fifth. The other way is up a fourth. Click around it.', b: 'chord:C', x: { circle: 'C' } },
+        { t: 'You need one sentence to remember it. The plain letters go F, C, G, D, A, E, B: Father Charles Goes Down And Ends Battle. After B, the same letters come round again as sharps.', b: 'none', x: { quiz: 'order' } }]),
+      L('sharps', 'How many sharps?', 7, [
+        { t: 'C major has no sharps. Each step clockwise adds one: G has 1, D has 2, A has 3, E has 4. Each step the other way adds a flat: F has 1, B flat has 2. That is how players know what is in a key without working it out.', b: 'scale:G:major:0', x: { circle: 'G' } },
+        { t: 'The newest sharp is always one fret below the root. G major gets F sharp. D major keeps that one and adds C sharp. Build D major and you will meet both.', b: 'none', x: { build: ['D', 'major', 1] } }]),
+      L('neighbors', 'Neighbors make songs', 8, [
+        { t: 'Put your finger on any major key. Its neighbors on each side are its 4 and its 5, and those three chords carry thousands of songs. Right underneath are the three minor chords that go with them. Six chords, one block of the circle.', b: 'chord:G', x: { circle: 'G' } },
+        { t: 'Here is the block around G, as a song. C is on one side, D is on the other, and Em sits underneath.', b: 'chord:G', x: { jam: { title: 'One block of the circle', bars: 'G | Em | C | D', bpm: 84, style: 'rock', pat: 'D-DU-UDU', key: ['G', 'major'], meter: 4 } } }]),
+      L('circleplay', 'Use it when you play', 9, [
+        { t: 'Your guitar has the circle built in. With the root on the low E string, the 4 is the same fret on the A string, and the 5 is two frets above that. The shape never changes, so you can play 1, 4, 5 in any key.', b: 'pick:G:6.3 5.3 5.5:1, 4 and 5 in G', x: { chords: ['G5', 'C5', 'D5'] } },
+        { t: 'Chords love to move one step counterclockwise. E7 pulls to A7, A7 to D7, D7 to G7, G7 to C. Each one sounds like it is falling into the next. You will hear this at the end of verses everywhere.', b: 'chord:E7', x: { jam: { title: 'Falling round the circle', bars: 'E7 | A7 | D7 | G7 | C | C | C | B7', bpm: 92, style: 'rock', pat: 'D-D-D-DU', key: ['C', 'major'], meter: 4 } } },
+        { t: 'Last check. Picture the circle before you answer, or count frets. Both are allowed.', b: 'none', x: { quiz: 'circle' } }]),
     ] },
     { title: 'Scales worth owning', why: 'Two shapes cover most of what you have ever wanted to play.', lessons: [
       L('box1', 'The box everyone starts with', 8, [
-        { t: 'A minor pentatonic, at the fifth fret. Five notes, two per string, nothing that clashes. Index covers fret 5, ring covers 7, little finger covers 8.', b: 'scale:A:minPent:1', x: { scale: ['A', 'minPent', 1], bpm: 66 } },
+        { t: 'A minor pentatonic, at the fifth fret. The five notes you met earlier, two per string. Index covers fret 5, ring covers 7, little finger covers 8.', b: 'scale:A:minPent:1', x: { scale: ['A', 'minPent', 1], bpm: 66 } },
         { t: 'Find the red notes. There are three. A solo can wander anywhere, but when it stops on red it sounds finished. Play the box again and lean on each red note.', b: 'scale:A:minPent:1', x: { seq: '6.5:2 6.8:1 5.5:1 5.7:1 4.5:1 4.7:2 | 3.5:1 3.7:1 2.5:1 2.8:1 1.5:4', bpm: 72 } }]),
       L('blue', 'Add the blue note', 4, [
         { t: 'One extra note between the 4 and the 5. It sounds wrong if you stop on it and great if you pass through.', b: 'scale:A:blues:1', x: { scale: ['A', 'blues', 1], bpm: 72 } },
@@ -187,6 +247,40 @@ const Content = (() => {
         { t: 'Twelve bars, three parts. Start low with short phrases and lots of space. Repeat your best idea a little higher. Save the high notes and the bend for the last four bars, then finish on red.', b: 'scale:A:blues:0', x: { jam: { title: 'Blues in A', bars: BLUES, bpm: 88, style: 'shuffle', pat: 'D-D-D-DU', key: ['A', 'blues'], meter: 4 }, solo: 1 } }]),
     ] },
   ];
+
+  // The first answer is the right one; they are shuffled on screen. b is what the neck shows afterwards.
+  const quizzes = {
+    majmin: [
+      { q: 'What turns an A chord into an A minor chord?', a: ['The third drops one fret', 'You play it softer', 'The root changes'], why: 'A has C# in it. Am has C, one fret lower. Nothing else changes.', b: 'chord:Am', lab: 'deg' },
+      { q: 'How many frets from the root to a major third?', a: ['Four', 'Three', 'Seven'], why: 'Four frets is a major third. Three is a minor third. Seven is the fifth.', b: 'pick:C:5.3 5.7:Four frets apart', lab: 'deg' },
+      { q: 'A chart says G. Major or minor?', a: ['Major', 'Minor', 'It does not say'], why: 'A plain letter always means major. Minor gets a small m, as in Gm.', b: 'chord:G', lab: 'deg' },
+      { q: 'A song is in E minor. What does that tell you?', a: ['Em is the chord that feels like home', 'Every chord in it is minor', 'It is a slow song'], why: 'The key names home. Songs in E minor are full of major chords such as G, C and D.', b: 'chord:Em', lab: 'deg' },
+      { q: 'A power chord has no third. So it is:', a: ['Neither major nor minor', 'Major', 'Minor'], why: 'Without the third there is nothing to decide it. That is why power chords fit almost anywhere.', b: 'chord:A5', lab: 'deg' }],
+    words: [
+      { q: 'How far is a whole step?', a: ['Two frets', 'One fret', 'Twelve frets'], why: 'One fret is a half step. Two make a whole step.', b: 'pick:C:5.3 5.5:A whole step' },
+      { q: 'What is the root?', a: ['The home note that gives the name', 'The lowest string', 'The loudest note'], why: 'The root of A minor is A. It is always red in this app.', b: 'all:A' },
+      { q: 'Which note decides between major and minor?', a: ['The third', 'The root', 'The fifth'], why: 'It is the gold one. Four frets above the root is major, three is minor.', b: 'chord:Em', lab: 'deg' },
+      { q: 'What does "flat 3" mean?', a: ['Note 3, one fret lower than in the major scale', 'The third fret', 'A note that is out of tune'], why: 'Flat before a number means one fret lower than in the major scale.', b: 'string:C:minor:1', lab: 'deg' },
+      { q: 'What does pentatonic mean?', a: ['A scale with five notes', 'A scale on five strings', 'A scale that starts at fret 5'], why: 'Penta is five. Where you play it does not matter.', b: 'scale:A:minPent:0' },
+      { q: 'Which notes of the major scale does major pentatonic leave out?', a: ['4 and 7', '1 and 5', '3 and 6'], why: 'Those are the two that make half steps with their neighbors.', b: 'string:C:majPent:1', lab: 'deg' },
+      { q: 'Which notes are in minor pentatonic?', a: ['1, flat 3, 4, 5, flat 7', '1, 2, 3, 5, 6', '1, 3, 5'], why: 'The second one is major pentatonic. The last one is just a major chord.', b: 'scale:A:minPent:1', lab: 'deg' },
+      { q: 'What is the minor twin of C major?', a: ['A minor', 'C minor', 'G minor'], why: 'Count three frets down from C. They share all seven notes.', b: 'scale:A:minor:0' },
+      { q: 'The home chord is Em. What do you solo with?', a: ['E minor pentatonic', 'E major pentatonic', 'D minor pentatonic'], why: 'Minor home, minor pentatonic, same letter.', b: 'scale:E:minPent:1' },
+      { q: 'What is special about soloing over a blues?', a: ['You play minor pentatonic over major-sounding chords', 'You only play major scales', 'You avoid the root'], why: 'The minor third rubs against the major third in the chord. That rub is the sound.', b: 'scale:A:minPent:1', lab: 'deg' }],
+    order: [
+      { q: 'Going clockwise, what comes after C?', a: ['G', 'F', 'D'], why: 'Father Charles Goes. G is the fifth of C.', b: 'pick:C:5.3 4.5:C up a fifth to G' },
+      { q: 'What comes after D?', a: ['A', 'G', 'E'], why: 'Goes Down And. A is the fifth of D.', b: 'pick:D:5.5 4.7:D up a fifth to A' },
+      { q: 'And after A?', a: ['E', 'D', 'B'], why: 'And Ends. E is the fifth of A.', b: 'pick:A:6.5 5.7:A up a fifth to E' },
+      { q: 'Go counterclockwise from C. Where are you?', a: ['F', 'G', 'A'], why: 'Father comes before Charles. C is the fifth of F.', b: 'pick:F:6.1 5.3:F up a fifth to C' },
+      { q: 'How do you play a fifth, starting on the low E or A string?', a: ['One string thinner, two frets up', 'Same string, five frets up', 'One string thinner, same fret'], why: 'It is the power chord shape. Five frets up, or the same fret on the next string, is a fourth.', b: 'pick:A:6.5 5.7:A up a fifth to E' }],
+    circle: [
+      { q: 'You are in A major. What are the 4 and the 5?', a: ['D and E', 'B and C', 'E and G'], why: 'They sit on either side of A on the circle.', b: 'pick:A:6.5 5.5 5.7:1, 4 and 5 in A', lab: 'name' },
+      { q: 'How many sharps are in D major?', a: ['Two', 'None', 'Four'], why: 'D is two steps clockwise from C. The two are F# and C#.', b: 'scale:D:major:0', lab: 'name' },
+      { q: 'A song uses G, C, D and Em. What key is it likely to be in?', a: ['G major', 'D major', 'C major'], why: 'They are all in the block around G, with C and D on each side and Em underneath.', b: 'chord:G' },
+      { q: 'Where does a D7 chord want to go?', a: ['G', 'A', 'E'], why: 'One step counterclockwise. D is the 5 of G, and the 5 pulls home.', b: 'chord:D7' },
+      { q: 'The root is at fret 5 on the low E string. Where is the 4?', a: ['Fret 5 on the A string', 'Fret 9 on the low E string', 'Fret 7 on the A string'], why: 'Same fret, next string. Fret 7 on the A string is the 5.', b: 'pick:A:6.5 5.5 5.7:1, 4 and 5 in A', lab: 'deg' },
+      { q: 'Which minor chord sits under G on the circle?', a: ['Em', 'Gm', 'Am'], why: 'Em is the minor twin of G. Same seven notes.', b: 'chord:Em' }],
+  };
 
   // --- Reading what people paste ---
   const chordish = w => { const t = w.replace(/^[([]+|[)\],]+$/g, ''); return T.parseChord(t) ? t : null; };
@@ -263,6 +357,6 @@ const Content = (() => {
   for (const s of [...songs, ...jams]) { const raw = s.bars; s.bars = bars(raw, s.meter); if (s.mel) s.mel = tune(s.mel, s.tr); if (s.part === 'boogie') s.mel = boogie(s.bars); }
   for (const l of licks) l.seq = tab(l.tab);
   for (const st of stages) for (const l of st.lessons) for (const p of l.steps) { if (p.x?.jam) p.x.jam.bars = bars(p.x.jam.bars, p.x.jam.meter); if (p.x?.seq) p.x.seq = tab(p.x.seq); }
-  return { songs, jams, licks, stages, readChords, readTab, tab, bars };
+  return { songs, jams, licks, stages, quizzes, readChords, readTab, tab, bars };
 })();
 if (typeof module !== 'undefined') module.exports = Content;

@@ -17,6 +17,7 @@ Install Apple's command line tools (`xcode-select --install`), then run `./build
 
 - `web/` the app itself (theory, sound, song listener, lessons, screens)
 - `web/demos.js` what the animated teacher says and plays in each lesson step
+- `web/drills.js` the hands-on theory exercises, `web/circle.js` the circle of fifths
 - `web/teach.js` runs those demonstrations, `web/motion.js` moves the strings, frets and dots
 - `mac/` the native window and icon
 - `build.sh` rebuilds the app after a change

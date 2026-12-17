@@ -26,7 +26,7 @@ const Theory = (() => {
     majPent: { name: 'Major pentatonic', degs: ['1', '2', '3', '5', '6'], feel: 'Sweet and open. Country, soul, Southern rock.' },
     blues: { name: 'Blues', degs: ['1', 'b3', '4', 'b5', '5', 'b7'], feel: 'Minor pentatonic plus one sour note to pass through.' },
     major: { name: 'Major', degs: ['1', '2', '3', '4', '5', '6', '7'], feel: 'The measuring stick. Every key is built from it.' },
-    minor: { name: 'Natural minor', degs: ['1', '2', 'b3', '4', '5', 'b6', 'b7'], feel: 'Dark and melodic. Minor pentatonic with two notes added.' },
+    minor: { name: 'Minor', degs: ['1', '2', 'b3', '4', '5', 'b6', 'b7'], feel: 'Dark and melodic. Minor pentatonic with two notes added.' },
     mixolydian: { name: 'Mixolydian', degs: ['1', '2', '3', '4', '5', '6', 'b7'], feel: 'Major with a flat 7. Fits dominant 7 chords.' },
     dorian: { name: 'Dorian', degs: ['1', '2', 'b3', '4', '5', '6', 'b7'], feel: 'Minor with a brighter 6. Funk and jam-band minor.' },
     harmMinor: { name: 'Harmonic minor', degs: ['1', '2', 'b3', '4', '5', 'b6', '7'], feel: 'Minor with a raised 7. Dramatic pull back home.' },

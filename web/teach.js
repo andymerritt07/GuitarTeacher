@@ -27,9 +27,20 @@ const Teach = (() => {
       beat: (el, i) => $$('.sl', el).forEach(e => e.classList.toggle('on', +e.dataset.i === i)), on: (el, i) => $$('.chain span', el).forEach((e, k) => e.classList.toggle('on', k === i)) },
     needle: { make: () => `<svg viewBox="0 0 560 206" class="needle">${Array.from({ length: 11 }, (_, i) => { const r = ((i - 5) * 12 - 90) * Math.PI / 180, l = i === 5 ? 190 : 178; return `<line x1="${280 + 162 * Math.cos(r)}" y1="${200 + 162 * Math.sin(r)}" x2="${280 + l * Math.cos(r)}" y2="${200 + l * Math.sin(r)}"/>`; }).join('')}<text x="64" y="120">low</text><text x="496" y="120">high</text><g class="hand2"><rect x="276" y="50" width="8" height="150" rx="4"/></g><circle cx="280" cy="200" r="13"/></svg>`, set: (el, c) => { const g = $('.hand2', el); g.style.transform = `rotate(${Math.max(-60, Math.min(60, c * 66))}deg)`; $('.needle', el).classList.toggle('ok', Math.abs(c) < .05); } },
     // The scale as a ruler: distance on screen is distance on the neck.
-    ruler: { make: a => { const ds = [0, 2, 4, 5, 7, 9, 11, 12]; return `<div class="ruler" data-root="${a.root}"><div class="rname"></div><div class="rail">${Array.from({ length: 13 }, (_, i) => `<i style="left:${i / 12 * 100}%"></i>`).join('')}${ds.slice(1).map((d, i) => `<em style="left:${(d + ds[i]) / 24 * 100}%">${d - ds[i]}</em>`).join('')}${ds.map((d, i) => `<span class="rn" data-n="${i + 1}" style="left:${d / 12 * 100}%"><b>${i + 1}</b><small>${P(T.scaleTones(a.root, 'major')[i % 7].name)}</small></span>`).join('')}</div></div>`; },
-      set: (el, a) => { const ds = [0, 2, 4, 5, 7, 9, 11, 12], tn = T.scaleTones(a.root, 'major'); $('.rname', el).textContent = a.name ? T.parseChord(a.name).full : ''; $$('.rn', el).forEach(e => { const n = +e.dataset.n, fl = a.flat?.includes(n), on = a.on.includes(n); e.style.left = (ds[n - 1] - (fl ? 1 : 0)) / 12 * 100 + '%'; e.className = `rn ${on ? `up k${{ 1: 1, 8: 1, 3: 3, 5: 5 }[n] || 0}` : ''}`; $('b', e).textContent = (fl ? '♭' : '') + n; const t = tn[(n - 1) % 7]; $('small', e).textContent = T.pretty(fl ? T.parseChord(a.name).tones.find(x => x.pc === T.mod(t.pc - 1))?.name || t.name : t.name); }); },
-      on: (el, i) => $$('.rn', el).forEach((e, k) => e.classList.toggle('hit', k === i)) },
+    // a.type shows any scale on it: notes slide to their place, and the ones left out drop away.
+    ruler: { make: a => `<div class="ruler" data-root="${a.root}"><div class="rname"></div><div class="rail">${Array.from({ length: 13 }, (_, i) => `<i style="left:${i / 12 * 100}%"></i>`).join('')}${Array(7).fill('<em></em>').join('')}${Array.from({ length: 8 }, (_, i) => `<span class="rn" data-n="${i + 1}" style="left:${[0, 2, 4, 5, 7, 9, 11, 12][i] / 12 * 100}%"><b>${i + 1}</b><small>${P(T.scaleTones(a.root, 'major')[i % 7].name)}</small></span>`).join('')}</div></div>`,
+      set: (el, a) => {
+        const has = a.type && T.SCALES[a.type].degs, tn = T.scaleTones(a.root, { majPent: 'major', minPent: 'minor' }[a.type] || a.type || 'major'), keep = [];
+        $('.rname', el).textContent = a.name ? T.parseChord(a.name).full : a.type ? T.pretty(`${a.root} ${T.SCALES[a.type].name.toLowerCase()}`) : '';
+        $$('.rn', el).forEach(e => {
+          const n = +e.dataset.n, t = tn[(n - 1) % 7], fl = a.flat?.includes(n), on = a.on?.includes(n), deg = fl ? 'b' + n : t.deg, at = n === 8 ? 12 : T.semis(deg), gone = has && !has.includes(t.deg), k = { 1: 1, 8: 1, 3: 3, 5: 5 }[n] || 0;
+          e.style.left = at / 12 * 100 + '%'; e.dataset.at = at; e.className = `rn ${on ? 'up' : ''} ${gone ? 'gone' : ''} ${on || has && k ? 'k' + k : ''}`; if (!gone) keep.push(at);
+          $('b', e).textContent = n === 8 ? 8 : T.pretty(deg); $('small', e).textContent = T.pretty(fl ? T.parseChord(a.name).tones.find(x => x.pc === T.mod(t.pc - 1))?.name || t.name : t.name);
+        });
+        $$('em', el).forEach((e, i) => { const x = keep[i], y = keep[i + 1]; e.hidden = y === undefined; if (!e.hidden) { e.style.left = (x + y) / 24 * 100 + '%'; e.textContent = y - x; } });
+      },
+      note: (el, [s, f]) => { const r = $('.ruler', el), d = T.mod(T.midiAt(s, f) - T.pcOf(r.dataset.root)), was = +r.dataset.last || 0, at = d || (was > 6 ? 12 : 0); r.dataset.last = at; $$('.rn', el).forEach(e => e.classList.toggle('hit', +e.dataset.at === at && !e.classList.contains('gone'))); } },
+    circle: { make: a => `<div class="circpic">${Circle.svg(a)}</div>`, name: (el, c) => Circle.hit(el, c), note: (el, [s, f]) => Circle.hit(el, ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'][T.mod(T.midiAt(s, f))]) },
     fam: { make: a => `<div class="fam still">${T.keyChords(a.root, a.mode).map((k, i) => `<div class="${a.on.includes(i) ? 'in' : ''}" data-c="${esc(k.name)}"><i>${i + 1}</i>${P(k.name.replace('dim', '°'))}</div>`).join('')}</div>`, name: (el, c) => $$('[data-c]', el).forEach(e => e.classList.toggle('on', e.dataset.c === c)) },
     map: { make: a => `<div class="mapbars" style="--n:${a.n === 12 ? 4 : 8}">${Array.from({ length: a.n }, (_, i) => `<i class="${a.on.includes(i) ? 'on' : ''}">${i + 1}</i>`).join('')}</div>` },
     song: { make: a => `<svg viewBox="0 0 720 170" class="wave">${Array.from({ length: 60 }, (_, i) => { const h = 18 + Math.abs(Math.sin(i * .9) * Math.cos(i * .23)) * 84; return `<rect x="${i * 12 + 2}" y="${66 - h / 2}" width="7" height="${h}" rx="3.5" style="animation-delay:${i * 30}ms"/>`; }).join('')}${['G', 'G', 'C', 'D'].map((c, i) => `<g class="found" style="animation-delay:${900 + i * 450}ms"><rect x="${i * 180 + 4}" y="126" width="172" height="40" rx="9"/><text x="${i * 180 + 90}" y="154">${c}</text></g>`).join('')}</svg>` },
@@ -77,8 +88,9 @@ const Teach = (() => {
       Board.show({ ...spec, play: 1, lab: m.lab, v: v || undefined, notes: m.part ? spec.notes.map(n => ({ ...n, dim: n.deg !== m.part })) : spec.notes });
       if (m.seq) { m.plan ||= Motion.plan(m.seq); if (m.b) Motion.ready(m.plan.find(p => p.strings.length)); }
       Board.want(m.ring ? m.ring.split(' ').map(num) : [], true);
-      const k = Object.keys(m.see || {})[0] || ''; const a = k ? m.see[k] : null, keep = k === kind && k === 'ruler' && $('.ruler', pic)?.dataset.root === a.root;
+      const k = Object.keys(m.see || {})[0] || ''; const a = k ? m.see[k] : null, keep = k === kind && k === 'ruler' && $('.ruler', pic)?.dataset.root === a.root; if (keep) $('.ruler', pic).dataset.last = '';
       if (!keep) { kind = k; pic.innerHTML = k ? PIC[k].make(a) : ''; }
+      host.firstElementChild.classList.toggle('side', kind === 'circle');
       if (k === 'ruler') { if (!keep) PIC.ruler.set(pic, { ...a, on: [], flat: [], name: '' }); requestAnimationFrame(() => requestAnimationFrame(() => kind === 'ruler' && pic.isConnected && PIC.ruler.set(pic, a))); }
       if (m.tune && !keep) { kind = 'needle'; if (!$('.needle', pic)) pic.innerHTML = PIC.needle.make(); tell('set', m.tune[1]); }
       capt.textContent = T.pretty(m.say); $$('.segs button', host).forEach((b, i) => { b.className = i < at ? 'was' : i === at ? 'now' : ''; });
@@ -126,7 +138,7 @@ const Teach = (() => {
           let b = 0, up = false; const plan = m.plan;
           m.seq.forEach((n, i, all) => {
             const pv = all[i - 1]?.n[0], nx = plan.slice(i + 1).find(p => p.strings.length);
-            if (n.n.length) { const u = m.alt ? up : b % 1 > .4; up = !up; ev.push({ b, play: (t, sp) => n.n.forEach(([s, f]) => S.pluck(T.midiAt(s, f), t, { vel: .8, dur: Math.max(.14, n.d * sp * .97), tech: n.t, from: pv ? T.midiAt(...pv) : null })), vis: () => { Board.light(n.n); Motion.note(plan[i], n.d * 60000 / bpm, nx, u, plan[i - 1]); tell('on', i); } }); }
+            if (n.n.length) { const u = m.alt ? up : b % 1 > .4; up = !up; ev.push({ b, play: (t, sp) => n.n.forEach(([s, f]) => S.pluck(T.midiAt(s, f), t, { vel: .8, dur: Math.max(.14, n.d * sp * .97), tech: n.t, from: pv ? T.midiAt(...pv) : null })), vis: () => { Board.light(n.n); Motion.note(plan[i], n.d * 60000 / bpm, nx, u, plan[i - 1]); tell('on', i); tell('note', n.n[0]); } }); }
             else ev.push({ b, vis: () => { Board.light(); if (!i) Motion.ready(nx); } });
             b += n.d;
           });
@@ -150,5 +162,5 @@ const Teach = (() => {
     if (navigator.userActivation?.hasBeenActive && !Teach.hold) me.start(0);
     return me;
   }
-  return { init(d) { dep = d; }, stage, build, compile, aloud, voicing, pace, get voice() { return voice; } };
+  return { init(d) { dep = d; }, ruler: PIC.ruler, stage, build, compile, aloud, voicing, pace, get voice() { return voice; } };
 })();
