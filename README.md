@@ -1,6 +1,19 @@
 # Guitar Teacher
 
-Run `./build.sh` once to make `Guitar Teacher.app`, then double-click it. It needs an Apple silicon Mac on macOS 14 or later, with Apple's command line tools (`xcode-select --install`). Everything runs on this Mac; nothing is uploaded.
+A visual guitar teacher for the Mac: songs, scales and soloing on an animated fretboard. Everything runs on your Mac; nothing is uploaded.
+
+## Install
+
+You need an Apple silicon Mac (M1 or later) on macOS 14 or later.
+
+1. Download [Guitar-Teacher.zip](https://github.com/andymerritt07/GuitarTeacher/releases/latest/download/Guitar-Teacher.zip) and double-click it to unzip.
+2. Move `Guitar Teacher.app` to Applications and open it.
+3. The app isn't notarized by Apple, so macOS blocks it the first time. Open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+
+## Build it yourself
+
+Install Apple's command line tools (`xcode-select --install`), then run `./build.sh`.
+
 
 - `web/` the app itself (theory, sound, song listener, lessons, screens)
 - `web/demos.js` what the animated teacher says and plays in each lesson step
